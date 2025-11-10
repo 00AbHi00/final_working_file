@@ -98,10 +98,8 @@
             "date": "2023-07-14",
             "merged_from": [
                 "Sunrise Bank Limited",
-                "Laxmi Bank Limited",
-                NaN,
-                NaN,
-                NaN
+                "Laxmi Bank Limited"
+                
             ],
             "swap_ratio": "1:01",
             "quantity": 50
