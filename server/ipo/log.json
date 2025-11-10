@@ -1,0 +1,315 @@
+[
+  {
+    "timestamp": "2025-09-06T02:44:52.206Z",
+    "openIPOs": [
+      {
+        "company": "Shreenagar(Local)",
+        "units": "163125",
+        "issueOpen": "2025-08-28",
+        "issueClose": "2025-09-10",
+        "status": "Open",
+        "share_to_apply": 10,
+        "probability": "0.0265878336",
+        "days_remaining": 4
+      },
+      {
+        "company": "JHAPA(PUBLIC)",
+        "units": "473336",
+        "issueOpen": "2025-09-05",
+        "issueClose": "2025-09-09",
+        "status": "Open",
+        "share_to_apply": 10,
+        "probability": "0.0771492953",
+        "days_remaining": 3
+      },
+      {
+        "company": "JHAPA(PUBLIC)",
+        "units": "473336",
+        "issueOpen": "2025-09-05",
+        "issueClose": "2025-09-09",
+        "status": "Open",
+        "share_to_apply": 10,
+        "probability": "0.0771492953",
+        "days_remaining": 3
+      }
+    ]
+  },
+  {
+    "timestamp": "2025-09-06T02:49:54.596Z",
+    "openIPOs": [
+      {
+        "company": "Shreenagar(Local)",
+        "units": "163125",
+        "issueOpen": "2025-08-28",
+        "issueClose": "2025-09-10",
+        "status": "Open",
+        "share_to_apply": 10,
+        "probability": "0.0265878336",
+        "days_remaining": 4
+      },
+      {
+        "company": "JHAPA(PUBLIC)",
+        "units": "473336",
+        "issueOpen": "2025-09-05",
+        "issueClose": "2025-09-09",
+        "status": "Open",
+        "share_to_apply": 10,
+        "probability": "0.0771492953",
+        "days_remaining": 3
+      },
+      {
+        "company": "JHAPA(PUBLIC)",
+        "units": "473336",
+        "issueOpen": "2025-09-05",
+        "issueClose": "2025-09-09",
+        "status": "Open",
+        "share_to_apply": 10,
+        "probability": "0.0771492953",
+        "days_remaining": 3
+      }
+    ]
+  },
+  {
+    "timestamp": "2025-09-06T02:50:54.677Z",
+    "openIPOs": [
+      {
+        "company": "Shreenagar(Local)",
+        "units": "163125",
+        "issueOpen": "2025-08-28",
+        "issueClose": "2025-09-10",
+        "status": "Open",
+        "share_to_apply": 10,
+        "probability": "0.0265878336",
+        "days_remaining": 4
+      },
+      {
+        "company": "JHAPA(PUBLIC)",
+        "units": "473336",
+        "issueOpen": "2025-09-05",
+        "issueClose": "2025-09-09",
+        "status": "Open",
+        "share_to_apply": 10,
+        "probability": "0.0771492953",
+        "days_remaining": 3
+      },
+      {
+        "company": "JHAPA(PUBLIC)",
+        "units": "473336",
+        "issueOpen": "2025-09-05",
+        "issueClose": "2025-09-09",
+        "status": "Open",
+        "share_to_apply": 10,
+        "probability": "0.0771492953",
+        "days_remaining": 3
+      }
+    ]
+  },
+  {
+    "timestamp": "2025-09-06T02:57:26.718Z",
+    "openIPOs": [
+      {
+        "company": "Shreenagar(Local)",
+        "units": "163125",
+        "issueOpen": "2025-08-28",
+        "issueClose": "2025-09-10",
+        "status": "Open",
+        "share_to_apply": 10,
+        "probability": "0.0265878336",
+        "days_remaining": 4
+      },
+      {
+        "company": "JHAPA(PUBLIC)",
+        "units": "473336",
+        "issueOpen": "2025-09-05",
+        "issueClose": "2025-09-09",
+        "status": "Open",
+        "share_to_apply": 10,
+        "probability": "0.0771492953",
+        "days_remaining": 3
+      },
+      {
+        "company": "JHAPA(PUBLIC)",
+        "units": "473336",
+        "issueOpen": "2025-09-05",
+        "issueClose": "2025-09-09",
+        "status": "Open",
+        "share_to_apply": 10,
+        "probability": "0.0771492953",
+        "days_remaining": 3
+      }
+    ]
+  },
+  {
+    "timestamp": "2025-09-08T04:17:44.535Z",
+    "openIPOs": [
+      {
+        "company": "Shreenagar(Local)",
+        "units": "163125",
+        "issueOpen": "2025-08-28",
+        "issueClose": "2025-09-10",
+        "status": "Open",
+        "share_to_apply": 10,
+        "probability": "0.0265878336",
+        "days_remaining": 2
+      },
+      {
+        "company": "JHAPA(PUBLIC)",
+        "units": "473336",
+        "issueOpen": "2025-09-05",
+        "issueClose": "2025-09-09",
+        "status": "Open",
+        "share_to_apply": 10,
+        "probability": "0.0771492953",
+        "days_remaining": 1
+      },
+      {
+        "company": "JHAPA(PUBLIC)",
+        "units": "473336",
+        "issueOpen": "2025-09-05",
+        "issueClose": "2025-09-09",
+        "status": "Open",
+        "share_to_apply": 10,
+        "probability": "0.0771492953",
+        "days_remaining": 1
+      }
+    ]
+  },
+  {
+    "timestamp": "2025-11-02T18:28:05.547Z",
+    "openIPOs": []
+  },
+  {
+    "timestamp": "2025-11-06T02:47:16.389Z",
+    "openIPOs": [
+      {
+        "company": "SYPNL(PUBLIC)",
+        "units": "4076156",
+        "issueOpen": "2025-11-05",
+        "issueClose": "2025-11-09",
+        "status": "Open",
+        "share_to_apply": 10,
+        "probability": "0.6643749109",
+        "days_remaining": 3
+      }
+    ]
+  },
+  {
+    "timestamp": "2025-11-06T02:59:21.304Z",
+    "openIPOs": [
+      {
+        "company": "SYPNL(PUBLIC)",
+        "units": "4076156",
+        "issueOpen": "2025-11-05",
+        "issueClose": "2025-11-09",
+        "status": "Open",
+        "share_to_apply": 10,
+        "probability": "0.6643749109",
+        "days_remaining": 3
+      }
+    ]
+  },
+  {
+    "timestamp": "2025-11-09T04:02:52.585Z",
+    "openIPOs": []
+  },
+  {
+    "timestamp": "2025-11-09T04:03:05.116Z",
+    "openIPOs": []
+  },
+  {
+    "timestamp": "2025-11-09T11:55:41.849Z",
+    "openIPOs": []
+  },
+  {
+    "timestamp": "2025-11-09T12:02:50.314Z",
+    "openIPOs": []
+  },
+  {
+    "timestamp": "2025-11-09T12:03:46.662Z",
+    "openIPOs": []
+  },
+  {
+    "timestamp": "2025-11-09T12:05:40.660Z",
+    "openIPOs": []
+  },
+  {
+    "timestamp": "2025-11-09T12:10:20.118Z",
+    "openIPOs": []
+  },
+  {
+    "timestamp": "2025-11-09T12:21:42.764Z",
+    "openIPOs": []
+  },
+  {
+    "timestamp": "2025-11-09T12:24:42.298Z",
+    "openIPOs": [
+      {
+        "company": "SYPNL(PUBLIC)",
+        "units": "4076156",
+        "issueOpen": "2025-11-05",
+        "issueClose": "2025-11-09",
+        "status": "Open",
+        "share_to_apply": 10,
+        "probability": "0.6643749109",
+        "days_remaining": 0
+      }
+    ]
+  },
+  {
+    "timestamp": "2025-11-09T12:27:42.810Z",
+    "openIPOs": [
+      {
+        "company": "SYPNL(PUBLIC)",
+        "units": "4076156",
+        "issueOpen": "2025-11-05",
+        "issueClose": "2025-11-09",
+        "status": "Open",
+        "share_to_apply": 10,
+        "probability": "0.6643749109",
+        "days_remaining": 0
+      }
+    ]
+  },
+  {
+    "timestamp": "2025-11-09T12:30:35.580Z",
+    "openIPOs": [
+      {
+        "company": "SYPNL(PUBLIC)",
+        "units": "4076156",
+        "issueOpen": "2025-11-05",
+        "issueClose": "2025-11-09",
+        "status": "Open",
+        "share_to_apply": 10,
+        "probability": "0.6643749109",
+        "days_remaining": 0
+      }
+    ]
+  },
+  {
+    "timestamp": "2025-11-09T12:46:00.850Z",
+    "openIPOs": [
+      {
+        "company": "SYPNL(PUBLIC)",
+        "units": "4076156",
+        "issueOpen": "2025-11-05",
+        "issueClose": "2025-11-09",
+        "status": "Open",
+        "share_to_apply": 10,
+        "probability": "0.6643749109",
+        "days_remaining": 0
+      }
+    ]
+  },
+  {
+    "timestamp": "2025-11-10T12:41:06.350Z",
+    "openIPOs": []
+  },
+  {
+    "timestamp": "2025-11-10T12:49:46.834Z",
+    "openIPOs": []
+  },
+  {
+    "timestamp": "2025-11-10T12:51:57.398Z",
+    "openIPOs": []
+  }
+]

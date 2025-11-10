@@ -1,0 +1,14 @@
+{
+    "username": "Abhishek Silwal",
+    "portfolio": {
+        "Api Finance Limited": {
+            "quantity": 100,
+            "avg_price": 246.7565789
+        },
+        "Laxmi Sunrise Bank Limited": {
+            "quantity": 50,
+            "avg_price": 207.5798784
+        }
+    },
+    "money": 64763.8932457125
+}

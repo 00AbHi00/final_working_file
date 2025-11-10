@@ -1,0 +1,289 @@
+-- ============================================================
+-- STOCK SIMULATION UNIFIED DATABASE SCHEMA
+-- Merges Stock (watchlist system) + stock_sim (trading system)
+-- Database name: stock_simulation_final
+-- ============================================================
+
+-- Create the new database
+CREATE DATABASE stock_simulation_final;
+
+-- Connect to the new database
+\c stock_simulation_final;
+
+-- ============================================================
+-- USERS TABLE (Unified)
+-- Combines users from Stock DB and users_engine from stock_sim DB
+-- ============================================================
+CREATE TABLE users (
+    uid SERIAL PRIMARY KEY,
+    username VARCHAR(255) UNIQUE NOT NULL,
+    name TEXT,
+    email TEXT UNIQUE NOT NULL,
+    password TEXT NOT NULL,
+    money NUMERIC(12, 2) DEFAULT 100000.00,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create index for faster lookups
+CREATE INDEX idx_users_email ON users(email);
+CREATE INDEX idx_users_username ON users(username);
+
+COMMENT ON TABLE users IS 'Unified user table combining authentication and trading account info';
+COMMENT ON COLUMN users.uid IS 'Unique user identifier';
+COMMENT ON COLUMN users.username IS 'Username for streamlit login';
+COMMENT ON COLUMN users.name IS 'Full name for watchlist system';
+COMMENT ON COLUMN users.email IS 'Email for both systems';
+COMMENT ON COLUMN users.password IS 'Hashed password';
+COMMENT ON COLUMN users.money IS 'Available balance for trading';
+
+-- ============================================================
+-- APP_STATE TABLE
+-- Stores simulation date per user
+-- ============================================================
+CREATE TABLE app_state (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    simulation_date DATE NOT NULL DEFAULT '2010-04-15',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_user_id FOREIGN KEY (user_id) 
+        REFERENCES users(uid) ON DELETE CASCADE,
+    CONSTRAINT unique_user_state UNIQUE(user_id)
+);
+
+CREATE INDEX idx_app_state_user_id ON app_state(user_id);
+
+COMMENT ON TABLE app_state IS 'Simulation date tracking per user';
+COMMENT ON COLUMN app_state.simulation_date IS 'Current simulation date for time travel feature';
+
+-- ============================================================
+-- WATCHLIST TABLE
+-- Stock monitoring with price alerts
+-- ============================================================
+CREATE TABLE watchlist (
+    wid SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    stock_symbol_name TEXT NOT NULL,
+    per_unit_cost NUMERIC(12, 2) NOT NULL,
+    units INTEGER NOT NULL,
+    alert_unit_price NUMERIC(12, 2) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_watchlist_user FOREIGN KEY (user_id) 
+        REFERENCES users(uid) ON DELETE CASCADE,
+    CONSTRAINT unique_user_stock UNIQUE(user_id, stock_symbol_name),
+    CONSTRAINT check_positive_units CHECK (units > 0),
+    CONSTRAINT check_positive_cost CHECK (per_unit_cost > 0),
+    CONSTRAINT check_positive_alert CHECK (alert_unit_price > 0)
+);
+
+CREATE INDEX idx_watchlist_user_id ON watchlist(user_id);
+CREATE INDEX idx_watchlist_stock ON watchlist(stock_symbol_name);
+
+COMMENT ON TABLE watchlist IS 'User stock watchlist with price alerts';
+COMMENT ON COLUMN watchlist.per_unit_cost IS 'Purchase price per share';
+COMMENT ON COLUMN watchlist.alert_unit_price IS 'Alert when stock exceeds this price';
+
+-- ============================================================
+-- TRANSACTION_HISTORY TABLE (renamed from history)
+-- Complete trading history: buys, sells, dividends, mergers, etc.
+-- ============================================================
+CREATE TABLE transaction_history (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    transaction_type VARCHAR(50) NOT NULL, -- 'buy', 'sell', 'dividend', 'merger', etc.
+    symbol VARCHAR(255),
+    quantity INTEGER,
+    price NUMERIC(12, 2),
+    amount NUMERIC(12, 2),
+    transaction_date DATE NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    metadata JSONB, -- For storing additional info (merger details, dividend info, etc.)
+    CONSTRAINT fk_transaction_user FOREIGN KEY (user_id) 
+        REFERENCES users(uid) ON DELETE CASCADE,
+    CONSTRAINT check_valid_type CHECK (
+        transaction_type IN ('buy', 'sell', 'dividend', 'merger', 'right_share', 'adjustment')
+    )
+);
+
+CREATE INDEX idx_transaction_user_id ON transaction_history(user_id);
+CREATE INDEX idx_transaction_date ON transaction_history(transaction_date);
+CREATE INDEX idx_transaction_symbol ON transaction_history(symbol);
+CREATE INDEX idx_transaction_type ON transaction_history(transaction_type);
+
+COMMENT ON TABLE transaction_history IS 'Complete history of all user transactions';
+COMMENT ON COLUMN transaction_history.transaction_type IS 'Type: buy, sell, dividend, merger, right_share, adjustment';
+COMMENT ON COLUMN transaction_history.metadata IS 'JSON field for additional transaction details';
+
+-- ============================================================
+-- PORTFOLIO TABLE (Derived/Cache table - optional but recommended)
+-- Current holdings per user - can be regenerated from transaction_history
+-- ============================================================
+CREATE TABLE portfolio (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    symbol VARCHAR(255) NOT NULL,
+    quantity INTEGER NOT NULL DEFAULT 0,
+    avg_price NUMERIC(12, 2) NOT NULL,
+    last_updated TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_portfolio_user FOREIGN KEY (user_id) 
+        REFERENCES users(uid) ON DELETE CASCADE,
+    CONSTRAINT unique_user_symbol UNIQUE(user_id, symbol),
+    CONSTRAINT check_non_negative_qty CHECK (quantity >= 0)
+);
+
+CREATE INDEX idx_portfolio_user_id ON portfolio(user_id);
+CREATE INDEX idx_portfolio_symbol ON portfolio(symbol);
+
+COMMENT ON TABLE portfolio IS 'Current stock holdings (derived from transaction_history)';
+COMMENT ON COLUMN portfolio.avg_price IS 'Weighted average purchase price';
+
+-- ============================================================
+-- AUDIT_LOG TABLE (Optional but recommended)
+-- Track all important system events
+-- ============================================================
+CREATE TABLE audit_log (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER,
+    action VARCHAR(100) NOT NULL,
+    entity_type VARCHAR(50), -- 'user', 'transaction', 'watchlist', etc.
+    entity_id INTEGER,
+    old_value JSONB,
+    new_value JSONB,
+    ip_address INET,
+    user_agent TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_audit_user FOREIGN KEY (user_id) 
+        REFERENCES users(uid) ON DELETE SET NULL
+);
+
+CREATE INDEX idx_audit_user_id ON audit_log(user_id);
+CREATE INDEX idx_audit_created_at ON audit_log(created_at);
+
+COMMENT ON TABLE audit_log IS 'System audit trail for security and debugging';
+
+-- ============================================================
+-- FUNCTIONS & TRIGGERS
+-- ============================================================
+
+-- Function to update updated_at timestamp
+CREATE OR REPLACE FUNCTION update_updated_at_column()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at = CURRENT_TIMESTAMP;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Apply trigger to tables with updated_at
+CREATE TRIGGER update_users_updated_at BEFORE UPDATE ON users
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TRIGGER update_app_state_updated_at BEFORE UPDATE ON app_state
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TRIGGER update_watchlist_updated_at BEFORE UPDATE ON watchlist
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TRIGGER update_portfolio_updated_at BEFORE UPDATE ON portfolio
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- Function to automatically create app_state when user is created
+CREATE OR REPLACE FUNCTION create_default_app_state()
+RETURNS TRIGGER AS $$
+BEGIN
+    INSERT INTO app_state (user_id, simulation_date)
+    VALUES (NEW.uid, '2010-04-15');
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trigger_create_app_state AFTER INSERT ON users
+    FOR EACH ROW EXECUTE FUNCTION create_default_app_state();
+
+-- ============================================================
+-- VIEWS FOR COMMON QUERIES
+-- ============================================================
+
+-- View: User portfolio with current values (would need stock price data)
+CREATE OR REPLACE VIEW v_user_portfolio_summary AS
+SELECT 
+    p.user_id,
+    u.username,
+    u.email,
+    p.symbol,
+    p.quantity,
+    p.avg_price,
+    (p.quantity * p.avg_price) AS invested_value,
+    p.last_updated
+FROM portfolio p
+JOIN users u ON p.user_id = u.uid
+WHERE p.quantity > 0;
+
+COMMENT ON VIEW v_user_portfolio_summary IS 'Active portfolio holdings with basic calculations';
+
+-- View: User transaction summary
+CREATE OR REPLACE VIEW v_user_transaction_summary AS
+SELECT 
+    user_id,
+    transaction_type,
+    COUNT(*) AS transaction_count,
+    SUM(amount) AS total_amount,
+    MIN(transaction_date) AS first_transaction,
+    MAX(transaction_date) AS last_transaction
+FROM transaction_history
+GROUP BY user_id, transaction_type;
+
+COMMENT ON VIEW v_user_transaction_summary IS 'Summary of transactions per user per type';
+
+-- View: Watchlist with alert status (simplified without live prices)
+CREATE OR REPLACE VIEW v_watchlist_status AS
+SELECT 
+    w.wid,
+    w.user_id,
+    u.username,
+    u.email,
+    w.stock_symbol_name,
+    w.per_unit_cost,
+    w.units,
+    w.alert_unit_price,
+    (w.units * w.per_unit_cost) AS total_invested,
+    w.created_at,
+    w.updated_at
+FROM watchlist w
+JOIN users u ON w.user_id = u.uid;
+
+COMMENT ON VIEW v_watchlist_status IS 'Watchlist entries with user information';
+
+-- ============================================================
+-- SAMPLE DATA INSERTION (for testing)
+-- ============================================================
+
+-- Insert sample user (password is hashed version of 'password123')
+-- Note: You'll need to hash passwords properly in your application
+INSERT INTO users (username, name, email, password, money) VALUES
+('testuser1', 'Test User One', 'test1@example.com', '$2b$10$abcdefghijklmnopqrstuvwxyz123456', 100000.00);
+
+-- Note: app_state will be auto-created by trigger
+
+-- ============================================================
+-- GRANT PERMISSIONS (adjust as needed)
+-- ============================================================
+
+-- Grant all privileges to the application user (adjust username as needed)
+-- GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO your_app_user;
+-- GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO your_app_user;
+
+-- ============================================================
+-- DATABASE STATISTICS & MAINTENANCE
+-- ============================================================
+
+-- Enable row-level statistics
+ALTER TABLE users SET (autovacuum_enabled = true);
+ALTER TABLE transaction_history SET (autovacuum_enabled = true);
+ALTER TABLE watchlist SET (autovacuum_enabled = true);
+
+-- ============================================================
+-- END OF SCHEMA CREATION
+-- ============================================================

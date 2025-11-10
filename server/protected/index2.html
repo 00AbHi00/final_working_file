@@ -1,0 +1,1094 @@
+<!-- protected/index2.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Add this in your <head> -->
+  <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+  
+  <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Watchlist Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 25px 35px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-info .name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 3px;
+        }
+
+        .user-info .email {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .logout-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(238, 90, 111, 0.3);
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(238, 90, 111, 0.4);
+        }
+
+        /* Main Content */
+        .content {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .content-header h2 {
+            color: #333;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .add-btn {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            margin-bottom: 25px;
+        }
+
+        .modal-header h3 {
+            color: #333;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn-primary {
+            flex: 1;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            flex: 1;
+            padding: 12px;
+            background: #f5f5f5;
+            color: #666;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 15px;
+            border: 1px solid #e0e0e0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        thead th {
+            padding: 15px 20px;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            text-align: left;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.2s;
+        }
+
+        tbody tr:hover {
+            background: #f9f9ff;
+        }
+
+        tbody td {
+            padding: 15px 20px;
+            color: #333;
+            font-size: 14px;
+        }
+
+        tbody td input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        tbody td input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        tbody td input[readonly] {
+            background: #f9f9f9;
+            cursor: not-allowed;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-save,
+        .btn-delete {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46, 204, 113, 0.4);
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .btn-delete:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: #666;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        /* Loading State */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+
+            .user-section {
+                flex-direction: column-reverse;
+            }
+
+            .content-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>
+                <span>📊</span>
+                Stock Watchlist
+            </h1>
+            <div class="user-section">
+                <div class="user-info">
+                    <div class="name" id="name_user">Loading...</div>
+                    <div class="email" id="email_user">Loading...</div>
+                </div>
+                <div class="user-avatar" id="user_avatar">U</div>
+                <button class="logout-btn" onclick="logout()">
+                    🚪 Logout
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content">
+            <div class="content-header">
+                <h2>My Watchlist</h2>
+                <button class="add-btn" onclick="openModal()">
+                    <span>➕</span>
+                    Add New Stock
+                </button>
+            </div>
+
+            <div class="table-container">
+                <table id="watchlistTable">
+                    <thead>
+                        <tr>
+                            <th>Symbol</th>
+                            <th>Bought cost per unit</th>
+                            <th>Total units bought</th>
+                            <th>Total cost</th>
+                            <th>Alert Price</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr>
+                            <td colspan="6">
+                                <div class="loading">
+                                    <div class="spinner"></div>
+                                    Loading watchlist...
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div class="modal" id="stockModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>➕ Add New Stock</h3>
+            </div>
+            <form id="createForm">
+                <div class="form-group">
+                    <label>Stock Symbol</label>
+                     <input list="stock_symbol_name" name="stock_symbol_name" id="stock_input" placeholder="Type or select a stock..." required>
+                    <datalist required name="stock_symbol_name" id="stock_symbol_name">
+                        <option value="">Select a stock...</option>
+                    </datalist>
+                </div>
+
+                <div class="form-group">
+                    <label>Per Unit Cost (Rs.)</label>
+                    <input
+                        type="number"
+                        step="0.01"
+                        name="per_unit_cost"
+                        placeholder="0.00"
+                        required
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label>Total units bought</label>
+                    <input
+                        type="number"
+                        name="units"
+                        placeholder="0"
+                        required
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label>Price after which to alert</label>
+                    <input
+                        type="number"
+                        step="0.01"
+                        name="alert_unit_price"
+                        placeholder="0.00"
+                        required
+                    />
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal()">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        Add Stock
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Modal Controls
+        function openModal() {
+            document.getElementById('stockModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('stockModal').classList.remove('active');
+            document.getElementById('createForm').reset();
+        }
+
+        // Close modal on outside click
+        document.getElementById('stockModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Logout
+        async function logout() {
+            if (!confirm('Are you sure you want to logout?')) return;
+            
+            try {
+                const res = await fetch("/api/watchlist/logout", { method: "POST" });
+                if (res.ok) {
+                    window.location.href = "/";
+                } else {
+                    alert("Logout failed");
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Logout failed");
+            }
+        }
+
+        // Load User Info
+        async function loadUserInfo() {
+            try {
+                const res = await fetch("/api/watchlist/me");
+                if (!res.ok) throw new Error("Failed to fetch user info");
+
+                const user = await res.json();
+                document.getElementById("name_user").textContent = user.name || user.username;
+                document.getElementById("email_user").textContent = user.email;
+                
+                // Set avatar initial
+                const initial = (user.name || user.username || 'U').charAt(0).toUpperCase();
+                document.getElementById("user_avatar").textContent = initial;
+            } catch (err) {
+                console.error(err);
+                document.getElementById("name_user").textContent = "Unknown";
+                document.getElementById("email_user").textContent = "Unknown";
+            }
+        }
+
+        // Load Watchlist
+        async function loadWatchlist() {
+            try {
+                const res = await fetch("/api/watchlist/all");
+                const data = await res.json();
+                const tbody = document.getElementById("tableBody");
+                
+                if (data.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6">
+                                <div class="empty-state">
+                                    <h3>📭 No stocks in watchlist</h3>
+                                    <p>Click "Add New Stock" to get started</p>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                tbody.innerHTML = "";
+
+                data.forEach((row) => {
+                    const totalValue = (row.per_unit_cost * row.units).toFixed(2);
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td>
+                            <input readonly type="text" value="${row.stock_symbol_name}" style="font-weight: 600;" />
+                        </td>
+                        <td>
+                            <input type="number" step="0.01" value="${row.per_unit_cost}" />
+                        </td>
+                        <td>
+                            <input type="number" value="${row.units}" />
+                        </td>
+                        <td>
+                            <strong>Rs. ${Number(totalValue).toLocaleString()}</strong>
+                        </td>
+                        <td>
+                            <input type="number" step="0.01" value="${row.alert_unit_price}" />
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-save" onclick="updateRow(${row.wid}, this)">
+                                    💾 Save
+                                </button>
+                                <button class="btn-delete" onclick="deleteRow(${row.wid})">
+                                    🗑️ Delete
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                console.error(err);
+                document.getElementById("tableBody").innerHTML = `
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <h3>⚠️ Error loading watchlist</h3>
+                                <p>Please try refreshing the page</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        // Delete Row
+        async function deleteRow(wid) {
+            if (!confirm(`Are you sure you want to delete this stock?`)) return;
+            
+            try {
+                await fetch(`/api/watchlist/${wid}`, { method: "DELETE" });
+                loadWatchlist();
+            } catch (err) {
+                console.error(err);
+                alert("Failed to delete stock");
+            }
+        }
+
+        // Update Row
+        async function updateRow(wid, btn) {
+            const row = btn.closest("tr");
+            const inputs = row.querySelectorAll("input");
+            
+            const stock_symbol_name = inputs[0].value;
+            const per_unit_cost = parseFloat(inputs[1].value);
+            const units = parseInt(inputs[2].value);
+            const alert_unit_price = parseFloat(inputs[3].value);
+
+            try {
+                await fetch(`/api/watchlist/${wid}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        stock_symbol_name,
+                        per_unit_cost,
+                        units,
+                        alert_unit_price,
+                    }),
+                });
+
+                loadWatchlist();
+            } catch (err) {
+                console.error(err);
+                alert("Failed to update stock");
+            }
+        }
+
+        // Create Stock Form
+        document.getElementById("createForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const form = e.target;
+
+            const newStock = {
+                stock_symbol_name: form.stock_symbol_name.value,
+                per_unit_cost: parseFloat(form.per_unit_cost.value),
+                units: parseInt(form.units.value),
+                alert_unit_price: parseFloat(form.alert_unit_price.value),
+            };
+
+            try {
+                await fetch("/api/watchlist", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(newStock),
+                });
+
+                form.reset();
+                closeModal();
+                loadWatchlist();
+            } catch (err) {
+                console.error(err);
+                alert("Failed to add stock");
+            }
+        });
+
+        // Populate Stock Dropdown
+        const select = document.getElementById("stock_symbol_name");
+              const listofCompanies = [
+        "Nabil Bank Limited",
+        "Nepal Investment Mega Bank Limited",
+        "Standard Chartered Bank Limited",
+        "Himalayan Bank Limited",
+        "Nepal SBI Bank Limited",
+        "Everest Bank Limited",
+        "NIC Asia Bank Ltd.",
+        "Machhapuchhre Bank Limited",
+        "Laxmi Sunrise Bank Limited",
+        "Kumari Bank Limited",
+        "Siddhartha Bank Limited",
+        "Soaltee Hotel Limited",
+        "Taragaon Regency Hotel Limited",
+        "Oriental Hotels Limited",
+        "National Hydro Power Company Limited",
+        "Butwal Power Company Limited",
+        "Chilime Hydropower Company Limited",
+        "Salt Trading Corporation",
+        "Bishal Bazar Company Limited",
+        "Nirdhan Utthan Laghubitta Bittiya Sanstha Limited",
+        "Chhimek Laghubitta Bittiya Sanstha Limited",
+        "Deprosc Laghubitta Bittiya Sanstha Limited",
+        "Sanima Bank Limited",
+        "Narayani Development Bank Limited",
+        "Nepal Insurance Co. Ltd.",
+        "Rastriya Beema Company Limited",
+        "National Life Insurance Co. Ltd.",
+        "Himalayan Everest Insurance Limited",
+        "United Ajod Insurance Limited",
+        "Siddhartha Premier Insurance Limited",
+        "Neco Insurance Limited",
+        "Prabhu Insurance Ltd.",
+        "Sagarmatha Lumbini Insurance Co. Limited",
+        "IGI Prudential insurance Limited",
+        "Nepal Life Insurance Co. Ltd.",
+        "Life Insurance Corporation (Nepal) Limited",
+        "Shikhar Insurance Co. Ltd.",
+        "Nepal Finance Ltd.",
+        "Bottlers Nepal (Balaju) Limited",
+        "Gurkhas Finance Ltd.",
+        "Citizen Investment Trust",
+        "Bottlers Nepal (Terai) Limited",
+        "Unilever Nepal Limited",
+        "Best Finance Company Ltd.",
+        "Goodwill Finance Limited",
+        "Himalayan Distillery Limited",
+        "Pokhara Finance Ltd.",
+        "NMB Bank Limited",
+        "Shree Investment Finance Co. Ltd.",
+        "Central Finance Co. Ltd.",
+        "Janaki Finance Company Limited",
+        "Prabhu  Bank Limited",
+        "Samriddhi Finance Company Limited",
+        "Guheshowori Merchant Bank & Finance Co. Ltd.",
+        "Swabalamban Laghubitta Bittiya Sanstha Limited",
+        "ICFC Finance Limited",
+        "Excel Development Bank Ltd.",
+        "Nepal Doorsanchar Company Limited",
+        "Progressive Finance Limited",
+        "Global IME Bank Limited",
+        "Citizens Bank International Limited",
+        "Prime Commercial Bank Ltd.",
+        "Lumbini Bikas Bank Ltd.",
+        "Arun Valley Hydropower Development Co. Ltd.",
+        "Miteri Development Bank Limited",
+        "Asian Life Insurance Co. Limited",
+        "Himalayan Life Insurance Limited",
+        "Nerude Mirmire Laghubitta Bittiya Sanstha Limited",
+        "Agricultural Development Bank Limited",
+        "Mahalaxmi Bikas Bank Ltd.",
+        "SuryaJyoti Life Insurance Company Limited",
+        "Garima Bikas Bank Limited",
+        "Jyoti Bikas Bank Limited",
+        "Corporate Development Bank Limited",
+        "Kamana Sewa Bikas Bank Limited",
+        "Nepal Investment Mega Bank Ltd. Promoter Share",
+        "Multipurpose Finance Company  Limited",
+        "Shangrila Development Bank Ltd.",
+        "Shine Resunga Development Bank Ltd.",
+        "Muktinath Bikas Bank Ltd.",
+        "First Micro Finance Laghubitta Bittiya Sanstha Limited",
+        "Global IME Bank Ltd. Promoter Share",
+        "Manjushree Finance Ltd.",
+        "Nepal Bank Limited",
+        "Swarojgar Laghubitta Bittiya Sanstha Ltd.",
+        "NLG Insurance Company Ltd.",
+        "Sindhu Bikash Bank Ltd",
+        "Sana Kisan Bikas Laghubitta Bittiya Sanstha Limited",
+        "Grameen Bikas Laghubitta Bittiya Sanstha Ltd.",
+        "Reliance Finance Ltd.",
+        "Sanima Mai Hydropower Ltd.",
+        "Kalika Laghubitta Bittiya Sanstha Ltd",
+        "Mithila LaghuBitta Bittiya Sanstha Limited",
+        "Ridi Power Company Limited",
+        "Laxmi Laghubitta Bittiya Sanstha Ltd.",
+        "Rastriya Beema Company Limited Promoter Share",
+        "Barun Hydropower Co. Ltd.",
+        "Vijaya laghubitta Bittiya Sanstha Ltd.",
+        "Himalayan Laghubitta Bittiya Sanstha Limited",
+        "Matribhumi Lagubitta Bittiya Sanstha Limited",
+        "Janautthan Samudayic Laghubitta Bittya Sanstha Limited",
+        "Api Power Company Ltd.",
+        "Himalayan Everest Insurance Limited Promoter",
+        "NMB  Microfinance Bittiya Sanstha Ltd.",
+        "Global IME Laghubitta Bittiya Sanstha Ltd.",
+        "Suryodaya Womi Laghubitta Bittiya Sanstha Limited",
+        "Shangrila Development Bank Ltd. Promoter Share",
+        "Mero Microfinance Bittiya Sanstha Ltd.",
+        "Hydorelectricity Investment and Development Company Ltd",
+        "Ngadi Group Power Ltd.",
+        "Green Development Bank Ltd.",
+        "National Laghubitta Bittiya Sanstha Limited",
+        "RSDC Laghubitta Bittiya Sanstha Ltd.",
+        "Khanikhola Hydropower Co. Ltd.",
+        "Dibyashwori Hydropower Ltd.",
+        "Arun Kabeli Power Ltd.",
+        "Forward Microfinance Laghubitta Bittiya Sanstha Limited",
+        "Synergy Power Development Ltd.",
+        "United Modi Hydropower Ltd.",
+        "Samata Gharelu Laghubitta Bittiya Sanstha Limited",
+        "Chhyangdi Hydropower Ltd.",
+        "Himalayan Power Partner Ltd.",
+        "Mahuli Laghubitta Bittiya Sanstha Limited",
+        "Nepal Hydro Developers Ltd.",
+        "Siddhartha Equity Fund",
+        "Support Microfinance Bittiya Sanstha Ltd.",
+        "Unnati Sahakarya Laghubitta Bittiya Sanstha Limited",
+        "Radhi Bidyut Company Ltd",
+        "Wean Nepal Laghubitta Bittiya Sanstha Limited",
+        "Nadep Laghubittiya bittya Sanstha Ltd.",
+        "Panchakanya Mai Hydropower Ltd",
+        "Kalika power Company Ltd",
+        "Ankhu Khola Jalvidhyut Company Ltd",
+        "Joshi Hydropower Development Company Ltd",
+        "Aarambha Chautari Laghubitta Bittiya Sanstha Limited",
+        "Upper Tamakoshi Hydropower Ltd",
+        "Samudayik Laghubitta Bittiya Sanstha Limited",
+        "Ghalemdi Hydro Limited",
+        "Asha Laghubitta Bittiya Sanstha Ltd",
+        "SHIVAM CEMENTS LTD",
+        "UNIVERSAL POWER COMPANY LTD",
+        "Mountain Hydro Nepal Limited",
+        "Panchthar Power Compant Limited",
+        "Ganapati Laghubitta Bittiya Sanstha Limited",
+        "Himalaya Urja Bikas Company Limited",
+        "Gurans Laghubitta Bittiya Sanstha Limited",
+        "10% Sanima Bank Limited Debenture",
+        "Swabhimaan Laghubitta Bittiya Sanstha Limited",
+        "Union Hydropower Limited",
+        "Infinity Laghubitta Bittiya Sanstha Limited",
+        "NABIL BALANCED FUND-2",
+        "RASUWAGADHI HYDROPOWER COMPANY LIMITED",
+        "SANJEN JALAVIDHYUT COMPANY LIMITED",
+        "10.5 % NEPAL INVESTMENT DEBENTURE 2082",
+        "Siddhartha Investment Growth Scheme - 2",
+        "Saptakoshi Development Bank Ltd",
+        "CITIZENS MUTUAL FUND 2",
+        "NIC Asia Balanced Fund",
+        "NMB 50",
+        "11% NIC Asia Debenture 082/83",
+        "10.25% Prabhu Bank  Debenture 2086",
+        "Sunrise First Mutual Fund",
+        "Himal Dolakha Hydropower Company Limited",
+        "Nepal Reinsurance Company Limited",
+        "10.35% Agricultural Bank Debenture 2083",
+        "NIC ASIA Laghubitta Bittiya Sanstha Limited",
+        "10% Nabil Debenture 2082",
+        "Sampada Laghubitta Bittiya Sanstha Limited",
+        "NRN Infrastructure and Development Limited",
+        "Laxmi Unnati Kosh",
+        "Liberty Energy Company Limited",
+        "Shiva Shree Hydropower Ltd",
+        "Sanima GIC Insurance Limited",
+        "8.5% SBL Debenture 2084",
+        "Mountain Energy Nepal Limited",
+        "United IDI Mardi RB Hydropower Limited.",
+        "Prabhu Mahalaxmi Life Insurance Limited",
+        "Chandragiri Hills Limited",
+        "Nepal Infrastructure Bank Limited",
+        "Sanima Large Cap Fund",
+        "GreenLife Hydropower Limited",
+        "Mahila Lagubitta Bittiya Sanstha Limited ",
+        "Kumari Equity Fund",
+        "Singati Hydro Energy Limited",
+        "Ru Ru Jalbidhyut Pariyojana Limited",
+        "Sunrise Bluechip Fund",
+        "CEDB Holdings Limited",
+        "Prabhu Select Fund",
+        "NIBL Samriddhi Fund -2",
+        "Jeevan Bikas Laghubitta  Bittya Sanstha Ltd",
+        "8.5% BOK Debenture 2086",
+        "8.5% Prabhu Bank Debenture 2087",
+        "NMB Debenture 8.50% - 2087/88",
+        "Samaj Laghubittya Bittiya Sanstha Limited",
+        "NIC Asia Select Fund 30",
+        "RBB Mutual Fund 1",
+        "Sanima Reliance Life Insurance Limited",
+        "Shangri-la Development Bank Debenture 2087",
+        "NIC ASIA Rinpatra 2088",
+        "8.5% RBBL Debenture 2083",
+        "Global IME Bank Limited Debenture 2086/87",
+        "Mailung Khola Jal Vidhyut Company Limited",
+        "Manushi Laghubitta Bittiya Sanstha Limited",
+        "Jyoti Bikash Bank Bond 2087",
+        "Sahas Urja Limited",
+        "Terhathum Power Company Limited",
+        "Mega Mutual Fund -1",
+        "Nabil Balanced Fund-3",
+        "Samling Power Company Limited",
+        "Nyadi Hydropower Limited",
+        "Madhya Bhotekoshi Jalavidyut Company Limited",
+        "Buddha Bhumi Nepal Hydropower Company Limited",
+        "Garima Debenture",
+        "Emerging Nepal Limited",
+        "NESDO Sambridha Laghubitta Bittiya Sanstha Limited",
+        "Civil Bank Debenture 2088",
+        "Everest Bank Limited",
+        "Green Ventures Limited",
+        "Balephi Hydropower Limited",
+        "Upakar Laghubitta Bittiya Sanstha Limited",
+        "CYC Nepal Laghubitta Bittiya Sanstha Limited",
+        "River Falls Power Limited",
+        "Century Debenture 2088",
+        "Dordi Khola Jal Bidyut Company Limited",
+        "NIC Asia Flexi CAP Fund",
+        "Kumari Dhanabriddhi Yojana",
+        "Bindhyabasini Hydropower Development Company Limited",
+        "Himalayan Hydropower Limited",
+        "10% Prime Debenture 2088",
+        "Upper Hewakhola Hydropower Company Limited",
+        "Swet-Ganga Hydropower & Construction Limited ",
+        "Mandakini Hydropower Limited",
+        "Upper Solu Hydro Electric Company Limited",
+        "Global IME Balanced Fund-1",
+        "Rapti Hydro And General Construction Limited",
+        "Hydorelectricity Investment and Development Company Limited Promoter",
+        "10.15% Prime Debenture 2084",
+        "Aviyan Laghubitta Bittiya Sanstha Limited",
+        "Sayapatri Hydropower Limited",
+        "People's Power Limited",
+        "Dhaulagiri Laghubitta Bittiya Sanstha Limited",
+        "NMB Sulav Investment Fund - 2",
+        "Sikles Hydropower Limited",
+        "11% KBL Debenture 2089",
+        "Eastern Hydropower Limited",
+        "Shrijanshil Laghubitta Bittiya Sanstha Limited",
+        "Peoples Hydropower Company Limited",
+        "Barahi Hydropower Public Limited",
+        "NIBL Growth Fund",
+        "Sanima Growth Fund",
+        "Unique Nepal Laghubitta Bittiya Sanstha Limited",
+        "Super Madi Hydropower Limited",
+        "Shuvam Power Limited",
+        "Super Mai Hydropower Limited",
+        "Maya Khola Hydropower Company Limited",
+        "Asian Hydropower Limited",
+        "Kalinchowk Darshan Limited",
+        "Everest Bank Limited Energy Bond",
+        "Sunrise Focused Equity Fund",
+        "Sanima Middle Tamor Hydropower Limited",
+        "Molung Hydropower Company Limited",
+        "Sagarmatha Jalabidhyut Company Limited",
+        "Aatmanirbhar Laghubitta Bittiya Sanstha Limited",
+        "Makar Jitumaya Suri Hydropower Limited",
+        "Mai Khola Hydropower Limited",
+        "Global IME Bank Debenture",
+        "Dolti Power Company Limited",
+        "Bhugol Energy Development Company Limited",
+        "City Hotel Limited",
+        "Prabhu Smart Fund",
+        "Menchhiyam Hydropower Limited",
+        "Ingwa Hydropower Limited",
+        "10.30% Standard Chartered Bank Limited Debenture",
+        "RBB Mutual Fund 2",
+        "Modi Energy Limited",
+        "Rawa Energy Development Limited",
+        "Siddhartha Investment Growth Scheme 3",
+        "Nepal Republic Media Limited",
+        "IME Life Insurance Company Limited",
+        "Citizens Super 30 Mutual Fund",
+        "Upper Syange Hydropower Limited",
+        "Ghorahi Cement Industry Limited",
+        "Three Star Hydropower Limited",
+        "Kutheli Bukhari Small Hydropower Limited",
+        "Laxmi Value Fund 2",
+        "Reliable Nepal Life Insurance Limited",
+        "Sun Nepal Life Insurance Company Limited",
+        "Manakamana Engineering Hydropower Limited",
+        "Upper Lohore Khola Hydropower Company Limited",
+        "Citizen Life Insurance Company Limited",
+        "Mandu Hydropower Limited",
+        "Hathway Investment Nepal Limited",
+        "Bhagawati Hydropower Development Company Limited",
+        "Mid Solu Hydropower Limited",
+        "Sonapur Minerals And Oil Limited",
+        "Mathillo Mailun Khola Jalvidhyut Limited",
+        "Trishuli Jal Vidhyut Company Limited ",
+        "Himalayan 80-20",
+        "Vision Lumbini Urja Company Limited ",
+        "Muktinath Krishi Company Limited",
+        "Chirkhwa Hydropower Limited ",
+        "Nepal Warehousing Company Limited ",
+        "Himalayan Reinsurance Limited",
+        "NIC ASIA Growth Fund-2",
+        "Kumari Sabal Yojana",
+        "Sarbottam Cement Limited",
+        "NIBL Stable Fund",
+        "Muktinath Mutual Fund 1",
+        "Guardian Micro Life Insurance Limited ",
+        "Garima Samriddhi Yojana",
+        "9% ICFC Finance Limited Debenture 2088",
+        "Nepal Micro Insurance Company Limited",
+        "Crest Micro Life Insurance Limited",
+        "NMB Hybrid Fund L- II",
+        "Everest Bank Limited Debenture 2091",
+        "Om Megashree Pharmaceuticals Limited",
+        "MBL Equity Fund",
+        "Pure Energy Limited",
+        "Reliable Samriddhi Yojana",
+        "Nifra Green Energy Debenture 6% - 2088/89",
+        "Trade Tower Limited",
+        "Sanvi Energy Limited",
+        "7% RBBL Debenture 2088",
+        "Bikash Hydropower Company Limited",
+        "Global IME Sammunat Yojana -2",
+        "Him Star Urja Company Limited",
+      ];
+
+
+        listofCompanies.forEach((company) => {
+            const option = document.createElement("option");
+            option.value = company;
+            option.textContent = company;
+            select.appendChild(option);
+        });
+
+        // Initialize
+        loadWatchlist();
+        loadUserInfo();
+          new TomSelect("#stock_symbol_name", {
+        create: false,
+        sortField: { field: "text", direction: "asc" },
+        placeholder: "Type or select a stock..."
+      });
+    </script>
+</body>
+
+
+</html>
