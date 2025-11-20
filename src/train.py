@@ -21,7 +21,7 @@ def load_and_clean_csv(path):
 # -------------------------------
 # Train Logistic Regression Model
 # -------------------------------
-def train_model(csv_path, lr=0.01, epochs=1000, threshold=0.5, model_output="logistic_model.pkl"):
+def train_model(csv_path, lr=0.01, epochs=1000, threshold=0.4, model_output="logistic_model.pkl"):
     print("📂 Loading and preparing data...")
     df = load_and_clean_csv(csv_path)
     

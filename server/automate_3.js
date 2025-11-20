@@ -179,7 +179,7 @@ async function sendStockAlertEmail(toEmail, alerts, userName) {
       subject: `🚨 Stock Alert: ${alerts.length} stock(s) above alert price`,
       html: emailHtml,
     });
-    console.log(`✅ Email sent to ${toEmail} for ${alerts.length} stock(s):`, data.id);
+    console.log(`✅ Email sent to ${toEmail} for ${alerts.length} stock(s):`);
   } catch (error) {
     console.error(`❌ Error sending email to ${toEmail}:`, error);
   }
